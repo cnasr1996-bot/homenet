@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Placeholder shown until the real animation frames are dropped in. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="135"
+                android:startColor="#0E1216"
+                android:endColor="#1B2430" />
+        </shape>
+    </item>
+    <item android:gravity="center">
+        <shape android:shape="oval">
+            <size android:width="54dp" android:height="54dp" />
+            <stroke android:width="3dp" android:color="#5B8FC2" />
+            <solid android:color="#00000000" />
+        </shape>
+    </item>
+</layer-list>
