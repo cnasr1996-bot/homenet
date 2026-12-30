@@ -30,6 +30,8 @@ class MainActivity : Activity() {
                     runCatching { startActivity(Intent(Intent.ACTION_VIEW, req.url)) }
                     return true
                 }
+                override fun onPageFinished(view: WebView, url: String) = HomeWidget.download(view.context)
+
                 // Android may kill the page's process (memory). Reload instead of crashing.
                 override fun onRenderProcessGone(view: WebView, detail: android.webkit.RenderProcessGoneDetail): Boolean {
                     runCatching { (view.parent as? android.view.ViewGroup)?.removeView(view); view.destroy() }

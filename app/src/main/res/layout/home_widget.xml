@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ViewFlipper auto-flips its children on the home screen with no service.
-     Add one ImageView per animation frame (frame_0, frame_1, …) and it loops. -->
+<!-- ViewFlipper flips its children on the home screen with no service. HomeWidget fills it. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
@@ -12,10 +11,10 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:autoStart="true"
-        android:flipInterval="120"
+        android:flipInterval="125"
         android:measureAllChildren="false">
 
-        <!-- Frames go here. Placeholder until the animation asset is supplied. -->
+        <!-- Shown until the app has signed in once. -->
         <ImageView
             android:layout_width="match_parent"
             android:layout_height="match_parent"
