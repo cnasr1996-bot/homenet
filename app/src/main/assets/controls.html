@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'">
+<title>Controls</title>
+<style>
+  :root { --bg: #0b1016; --panel: #111922; --raised: #1a2530; --line: #2b3946; --text: #e6ebf0; --muted: #a3b2c0; --accent: #62a8ea; --bad: #ff8d84; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.4 "Roboto Condensed", "sans-serif-condensed", Bahnschrift, sans-serif; }
+  main { max-width: 520px; margin: 0 auto; padding: 16px 16px 80px; }
+  header, .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  h1 { font-size: 24px; font-weight: 600; margin: 0; }
+  h2 { font-size: 18px; font-weight: 600; margin: 0; }
+  section { background: var(--panel); border: 1px solid var(--line); padding: 16px; margin-top: 12px; }
+  .state { color: var(--muted); font-size: 15px; }
+  .row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin-top: 12px; }
+  button, input[type=text] { font: inherit; color: var(--text); background: var(--raised); border: 1px solid var(--line); border-radius: 0; min-height: 48px; padding: 0 12px; }
+  button { font-weight: 600; }
+  button:active { background: var(--line); }
+  button:disabled { opacity: .5; }
+  button.on { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
+  label, .label { display: flex; justify-content: space-between; margin-top: 14px; color: var(--muted); font-size: 15px; }
+  label output { color: var(--text); }
+  input[type=range] { width: 100%; height: 44px; margin: 0; accent-color: var(--accent); }
+  input[type=text] { width: 100%; min-width: 0; }
+  .temp { grid-template-columns: 1fr 1.2fr 1fr; grid-auto-flow: row; align-items: center; text-align: center; }
+  .temp output { font-size: 34px; font-weight: 600; }
+  .temp button { font-size: 24px; }
+  .pad { display: grid; grid-template-columns: repeat(3, 64px); gap: 8px; justify-content: center; margin-top: 12px; }
+  .pad button { height: 60px; padding: 0; }
+  .grow { grid-template-columns: 1fr auto; grid-auto-flow: row; }
+  #need { display: none; border-top: 3px solid var(--accent); }
+  #need p { margin: 0 0 12px; }
+  #need button { width: 100%; }
+  #msg { position: fixed; left: 0; right: 0; bottom: 0; margin: 0; padding: 14px 16px; background: var(--raised); border-top: 1px solid var(--line); text-align: center; }
+  #msg:empty { display: none; }
+  #msg.err { color: var(--bad); }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Controls</h1><button id="settings">Settings</button></header>
+  <section id="need"><p id="needText"></p><button id="needBtn"></button></section>
+
+  <section>
+    <div class="top"><h2>Lamp</h2><span class="state" id="lampState"></span></div>
+    <div class="row"><button data-tool="lamp_control" data-action="on">On</button><button data-tool="lamp_control" data-action="off">Off</button></div>
+    <label for="bright">Brightness <output id="brightVal"></output></label>
+    <input type="range" id="bright" min="1" max="100">
+    <label for="warmth">Warm to cool <output id="warmthVal"></output></label>
+    <input type="range" id="warmth" min="0" max="100">
+  </section>
+
+  <section>
+    <div class="top"><h2>Air conditioner</h2><span class="state" id="acState"></span></div>
+    <div class="row"><button data-tool="ac_control" data-action="on">On</button><button data-tool="ac_control" data-action="off">Off</button></div>
+    <div class="row temp"><button id="colder" aria-label="Colder">&minus;</button><output id="temp">--°</output><button id="warmer" aria-label="Warmer">+</button></div>
+    <div class="label">Mode</div>
+    <div class="row" id="modes"></div>
+    <div class="label">Fan</div>
+    <div class="row" id="fans"></div>
+  </section>
+
+  <section>
+    <div class="top"><h2>Vacuum</h2><span class="state" id="vacState"></span></div>
+    <div class="row"><button data-tool="vacuum_control" data-action="start">Start</button><button data-tool="vacuum_control" data-action="pause">Pause</button><button data-tool="vacuum_control" data-action="stop">Stop</button></div>
+    <div class="row"><button data-tool="vacuum_control" data-action="dock">Dock</button><button data-tool="vacuum_control" data-action="locate">Find it</button><button id="routines">Routines</button></div>
+    <div id="routineList"></div>
+  </section>
+
+  <section>
+    <div class="top"><h2>TV</h2><span class="state" id="tvState"></span></div>
+    <div class="row"><button data-tool="tv_control" data-action="power_on">On</button><button data-tool="tv_control" data-action="power_off">Off</button></div>
+    <div class="pad">
+      <span></span><button data-tool="tv_control" data-action="up" aria-label="Up">&#9650;&#xFE0E;</button><span></span>
+      <button data-tool="tv_control" data-action="left" aria-label="Left">&#9664;&#xFE0E;</button><button data-tool="tv_control" data-action="ok">OK</button><button data-tool="tv_control" data-action="right" aria-label="Right">&#9654;&#xFE0E;</button>
+      <span></span><button data-tool="tv_control" data-action="down" aria-label="Down">&#9660;&#xFE0E;</button><span></span>
+    </div>
+    <div class="row"><button data-tool="tv_control" data-action="back">Back</button><button data-tool="tv_control" data-action="home">Home</button><button data-tool="tv_control" data-action="mute">Mute</button></div>
+    <div class="row"><button data-tool="tv_control" data-action="volume_down" data-amount="2">Vol &minus;</button><button data-tool="tv_control" data-action="volume_up" data-amount="2">Vol +</button></div>
+    <div class="row"><button data-tool="tv_control" data-action="netflix">Netflix</button><button data-tool="tv_control" data-action="disney">Disney+</button><button data-tool="tv_control" data-action="youtube">YouTube</button></div>
+    <div class="row grow"><input type="text" id="app" aria-label="Other TV app" placeholder="Other app" autocomplete="off"><button id="openApp">Open</button></div>
+  </section>
+
+  <section>
+    <div class="top"><h2>Door lock</h2><span class="state" id="lockState"></span></div>
+    <div class="state" id="lockInfo"></div>
+  </section>
+</main>
+<p id="msg" role="status"></p>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const NEEDS = {
+  setup: ["Connect this app to Jarvis once. You need the address and token from PC Remote's settings.", "Connect", setup],
+  token: ["Jarvis did not accept the token.", "Change token", setup],
+  tailscale: ["Tailscale is off. The controls only work through it.", "Turn on Tailscale", tailscale],
+  pc: ["The main PC did not answer. The PC or Jarvis may be off.", "Try again", refresh],
+};
+let hide;
+function say(text, bad) {
+  clearTimeout(hide);
+  $("msg").textContent = text;
+  $("msg").className = bad ? "err" : "";
+  if (text && !bad) hide = setTimeout(() => say(""), 4000);
+}
+function need(kind) {
+  $("need").style.display = kind ? "block" : "none";
+  if (!kind) return;
+  const [text, label, run] = NEEDS[kind];
+  $("needText").textContent = text;
+  $("needBtn").textContent = label;
+  $("needBtn").onclick = run;
+}
+function setup() { fetch("/api/setup"); }
+async function tailscale() {
+  $("needBtn").disabled = true;
+  $("needBtn").textContent = "Turning on…";
+  const j = await (await fetch("/api/tailscale")).json();
+  $("needBtn").disabled = false;
+  if (j.ok) return refresh();
+  $("needBtn").textContent = "Turn on Tailscale";
+  say("Tailscale did not turn on. Open the Tailscale app.", true);
+}
+
+/** The answer text, or null when it failed (the reason is already on screen). */
+async function ask(tool, action, params) {
+  let j;
+  try { j = await (await fetch("/api/home?" + new URLSearchParams({ ...params, tool, action }))).json(); }
+  catch { j = { error: "Something went wrong. Try again." }; }
+  if (j.ok) { need(null); return j.result; }
+  if (j.need) { need(j.need); say(""); } else say(j.error || "That did not work.", true);
+  return null;
+}
+async function status(tool, state) {
+  $(state).textContent = "Checking…";
+  const r = await ask(tool, "status");
+  $(state).textContent = "";
+  try { return r && JSON.parse(r); } catch { $(state).textContent = r; return null; }
+}
+const name = (s) => { s = String(s).replace(/_/g, " "); return s[0].toUpperCase() + s.slice(1); };
+
+async function lamp() {
+  const s = await status("lamp_control", "lampState"); if (!s) return;
+  $("lampState").textContent = !s.online ? "Offline" : s.on ? "On" : "Off";
+  if (s.brightness_percent != null) { $("bright").value = s.brightness_percent; $("brightVal").textContent = s.brightness_percent + "%"; }
+  if (s.warmth_0warm_100cool != null) { $("warmth").value = s.warmth_0warm_100cool; $("warmthVal").textContent = s.warmth_0warm_100cool + "%"; }
+}
+let temp = null, sending;
+async function ac() {
+  const s = await status("ac_control", "acState"); if (!s) return;
+  // the remote is one-way: this is the last command sent, not what the AC is really doing
+  $("acState").textContent = "Last sent: " + s.last_known_power;
+  if (s.temp != null && !sending) { temp = +s.temp; $("temp").textContent = temp + "°"; }
+  for (const [id, now] of [["modes", s.mode], ["fans", s.fan]])
+    for (const b of $(id).children) { b.classList.toggle("on", b.dataset.value === now); b.setAttribute("aria-pressed", b.dataset.value === now); }
+}
+async function vacuum(answer) {
+  let s; try { s = JSON.parse(answer); } catch { s = await status("vacuum_control", "vacState"); }
+  if (!s) return;
+  if (!s.state) return; // a routine only says that it was started
+  $("vacState").textContent = [s.state && name(s.state), s.battery_percent != null && s.battery_percent + "%", s.error && name(s.error)].filter(Boolean).join(", ");
+}
+async function tv() {
+  const s = await status("tv_control", "tvState"); if (!s) return;
+  $("tvState").textContent = s.on ? "On" + (s.volume ? ", volume " + s.volume : "") : "Off";
+}
+async function lock() {
+  const s = await status("door_lock", "lockState"); if (!s) return;
+  $("lockState").textContent = s.online ? "Online" : "Offline";
+  const last = s.recent_unlocks_last_2_days;
+  $("lockInfo").textContent = [s.battery_percent != null && "Battery " + s.battery_percent + "%", s.alarm && "Alarm: " + String(s.alarm).replace(/_/g, " "),
+    Array.isArray(last) && last.length ? "Last unlocked " + last[0] : "No unlocks in the last 2 days"].filter(Boolean).join(" · ");
+}
+const SHOW = { lamp_control: lamp, ac_control: ac, vacuum_control: vacuum, tv_control: tv, door_lock: lock };
+function refresh() { say(""); for (const show of Object.values(SHOW)) show(); }
+
+async function send(tool, action, params, button) {
+  if (button) button.disabled = true;
+  say("Sending…");
+  const r = await ask(tool, action, params);
+  if (button) button.disabled = false;
+  if (r === null) { if ($("need").style.display === "block") scrollTo(0, 0); return; }
+  say("Sent");
+  // arrows and volume are pressed many times in a row, so only power re-checks the TV
+  if (tool !== "tv_control" || action.startsWith("power")) SHOW[tool](r); // the vacuum's answer already holds its new state
+}
+for (const b of document.querySelectorAll("[data-tool]"))
+  b.onclick = () => send(b.dataset.tool, b.dataset.action, b.dataset.amount ? { amount: b.dataset.amount } : {}, b);
+for (const [id, action] of [["bright", "brightness"], ["warmth", "warmth"]]) {
+  $(id).oninput = () => { $(id + "Val").textContent = $(id).value + "%"; };
+  $(id).onchange = () => send("lamp_control", action, { amount: $(id).value });
+}
+for (const [id, action, values] of [["modes", "mode", ["cool", "heat", "auto", "fan", "dry"]], ["fans", "fan", ["auto", "low", "medium", "high"]]])
+  for (const v of values) {
+    const b = document.createElement("button");
+    b.textContent = name(v); b.dataset.value = v; b.style.padding = "0";
+    b.onclick = () => send("ac_control", action, { [action]: v }, b);
+    $(id).append(b);
+  }
+// several quick taps send one command with the final temperature
+function warmer(by) {
+  if (temp === null) return say("Still reading the AC. Try again in a moment.");
+  temp = Math.max(16, Math.min(30, temp + by));
+  $("temp").textContent = temp + "°";
+  clearTimeout(sending);
+  sending = setTimeout(() => { sending = null; send("ac_control", "temperature", { amount: temp }); }, 800);
+}
+$("colder").onclick = () => warmer(-1);
+$("warmer").onclick = () => warmer(1);
+$("routines").onclick = async () => {
+  $("routines").disabled = true;
+  const r = await ask("vacuum_control", "routines");
+  $("routines").disabled = false;
+  if (!r) return;
+  let list = [];
+  try { list = JSON.parse(r).routines || []; } catch {}
+  $("routineList").replaceChildren();
+  if (!list.length) return say("No saved routines.");
+  for (const routine of list) {
+    const row = document.createElement("div"), b = document.createElement("button");
+    row.className = "row"; b.textContent = routine;
+    b.onclick = () => send("vacuum_control", "run_routine", { routine }, b);
+    row.append(b); $("routineList").append(row);
+  }
+};
+$("openApp").onclick = () => { const app = $("app").value.trim(); if (app) send("tv_control", "open_app", { app }, $("openApp")); };
+$("settings").onclick = setup;
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+refresh();
+</script>
+</body>
+</html>

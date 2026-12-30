@@ -5,10 +5,14 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.os.SystemClock
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.webkit.CookieManager
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.Button
+import android.widget.LinearLayout
 import android.app.Activity
 
 /** Full-screen WebView on home.charbelnasr.com. Other hosts open in the default browser. */
@@ -41,7 +45,19 @@ class MainActivity : Activity() {
             }
         }
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, true)
-        setContentView(web)
+        val controls = Button(this).apply {
+            text = "Controls"
+            isAllCaps = false
+            textSize = 16f
+            setTextColor(getColor(R.color.accent))
+            setBackgroundColor(getColor(R.color.panel))
+            setOnClickListener { startActivity(Intent(context, ControlsActivity::class.java)) }
+        }
+        setContentView(LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(web, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
+            addView(controls, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        })
         if (savedInstanceState == null || web.restoreState(savedInstanceState) == null) web.loadUrl(home.toString())
     }
 

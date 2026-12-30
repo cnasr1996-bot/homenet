@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Jarvis is plain HTTP inside Tailscale, which encrypts it. Its address is typed in on the phone,
+     so cleartext can't be limited to one host here; Jarvis.kt only sends over the Tailscale connection. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
